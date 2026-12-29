@@ -1,5 +1,5 @@
 /**
- * Self-contained build for the dsh-sidechat bundle package (DSH 0.2.1-rc.2).
+ * Self-contained build for the dsh-sidechat bundle package (DSH 0.4.0-rc.1).
  *
  * Two faces, selected by `--env.DSH_BUILD_FACE`:
  * - `host`: transpile the tsc-emitted lib/types/*.js into lib/*.js (node half:

@@ -1,5 +1,5 @@
 /**
- * Side chat plugin, browser half (DSH 0.2.1 port).
+ * Side chat plugin, browser half (DSH 0.4).
  *
  * The chat lives in the product's **right Sidebar** as a docking tab, next to the
  * shipped website / files / CLI tabs:
@@ -50,13 +50,13 @@ import css from './sidechat.module.css'
 /**
  * Required services: the slot registry, the typed Client Remote mount face, and
  * the right-Sidebar tab registry (the body seat is declared by that package).
- * `remote.sidechat` must NOT be listed: it only appears once this plugin's own
+ * `remote:sidechat` must NOT be listed: it only appears once this plugin's own
  * `apply` calls `$mount`, so waiting on it would deadlock the fiber.
  */
 export const inject: string[] = ['slots', 'remote', 'sidebarRightTabs']
 
 /** Tab type discriminator: what `ctx.sidebarRight.openTab` names. */
-export const SIDECHAT_CLIENT_VERSION = '0.3.4'
+export const SIDECHAT_CLIENT_VERSION = '0.4.0'
 export const SIDECHAT_KIND = 'sidechat'
 /** This implementation's identity in the tab system; the body registers under it. */
 export const SIDECHAT_TAB_ID = 'dsh-sidechat'
@@ -669,7 +669,8 @@ function PanelBody(props: PanelBodyProps): ReactElement {
   return (
     <>
       <div className={css.header}>
-        <span className={css.headerTitle}>侧边聊天</span>`n        <span className={css.headerVersion} title="侧边聊天插件版本">v{SIDECHAT_CLIENT_VERSION}</span>
+        <span className={css.headerTitle}>侧边聊天</span>
+        <span className={css.headerVersion} title="侧边聊天插件版本">v{SIDECHAT_CLIENT_VERSION}</span>
         <label className={css.switch} title="划选文字时显示「添加到侧边聊天」按钮">
           <input
             type="checkbox"
@@ -745,8 +746,9 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   const remote = ctx.get('remote') as TypertClientRemote | undefined
   if (remote === undefined) throw new Error('side chat: remote service is unavailable')
   const disposeMount = await remote.$mount(TYPERT_REMOTE)
-  const sidechat = ctx.get('remote.sidechat') as SidechatNamespace | undefined
-  if (sidechat === undefined) throw new Error('side chat: remote.sidechat not mounted')
+  // DSH 0.4 registers each mounted namespace as `remote:<namespace>`.
+  const sidechat = ctx.get('remote:sidechat') as SidechatNamespace | undefined
+  if (sidechat === undefined) throw new Error('side chat: remote:sidechat not mounted')
 
   const definition: SidebarRightTabDefinition = {
     id: SIDECHAT_TAB_ID,

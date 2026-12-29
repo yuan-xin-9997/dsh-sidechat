@@ -1,16 +1,14 @@
 /**
- * Hand-written Remote contribution for the `sidechat` namespace, ported to the
- * DSH 0.2.1 Typert protocol.
+ * Hand-written Remote contribution for the `sidechat` namespace, targeting the
+ * DSH 0.4 Typert protocol.
  *
- * 0.2.1 generated Remote artifacts (`@deepseek-ai/<owner>/remote`) still mount
+ * 0.4 generated Remote artifacts (`@deepseek-ai/<owner>/remote`) mount
  * a `TypertRemoteContribution` —`{ package, descriptors: InvocationDescriptor[] }`
- * (dsh-typert-protocol/lib/types/types.d.ts:432-437) —through
- * `ctx.remote.$mount(contribution)` (types.d.ts:519-525). What changed from 0.1
- * is the codec envelope: a strict codec is now
+ * — through `ctx.remote.$mount(contribution)`. The codec envelope used since
+ * 0.2.1 is a strict codec
  * `{ mode: 'strict', typeSymbol, create: () => TypertSchema, decode?, encode? }`
- * (types.d.ts:243-250, 255-274), where `TypertSchema` only needs
- * `parse(value)`. The 0.1 `{ mode: 'strict', typeSymbol, schema }` field no
- * longer exists.
+ * where `TypertSchema` only needs `parse(value)`. The 0.1 `{ mode: 'strict',
+ * typeSymbol, schema }` field no longer exists.
  *
  * A self-contained package cannot run the harness Typert generator (it requires
  * the monorepo workspace layout), so this module restates the same wire
@@ -126,7 +124,7 @@ export type SidechatStopResult = z.infer<typeof stopResultSchema>
 /* ------------------------------------------------------------------------- */
 
 /**
- * One strict codec in the 0.2.1 envelope: `create()` materializes the parser
+ * One strict codec in the 0.4 envelope: `create()` materializes the parser
  * lazily. The Client Remote service itself does not parse arguments —it maps
  * positional values onto `args[wire]` and forwards them (`dsh-api-gateway`
  * client `prepareInvocation`); the Host gateway validates against the owning
@@ -144,7 +142,7 @@ function strictCodec(typeSymbol: string, schema: z.ZodType): {
 /**
  * Remote contribution owned by this package: one descriptor per endpoint.
  *
- * `parameter.wire` names the field inside the wire `args` object; the 0.2.1
+ * `parameter.wire` names the field inside the wire `args` object; the 0.4
  * Client Remote service forwards positional values as `args[wire]`, so the
  * 0.1 single-object signatures stay byte-compatible on the wire.
  */
@@ -220,14 +218,13 @@ export const TYPERT_REMOTE: TypertRemoteContribution = {
 }
 
 /**
- * Typed client surface of the mounted `remote.sidechat` namespace service.
+ * Typed client surface of the mounted `remote:sidechat` namespace service.
  *
- * 0.2.1 mounts one Cordis service per namespace under the key
- * `remote.<namespace>` (`dsh-api-gateway` client `remoteServiceKey`), and the
- * traceable Remote service resolves `ctx.remote.sidechat` to it through its
- * `{ associate: 'remote' }` tracker. This package restates the member shape,
- * because the TypeScript merge the harness generator would emit
- * (`TypertRemoteNamespaceMap`, types.d.ts:237-238) is not available to a
+ * 0.4 mounts one Cordis service per namespace under the key
+ * `remote:<namespace>` (`dsh-api-gateway` client `remoteServiceKey`), so the
+ * side-chat panel reads it through `ctx.get('remote:sidechat')`. This package
+ * restates the member shape, because the TypeScript merge the harness
+ * generator would emit (`TypertRemoteNamespaceMap`) is not available to a
  * hand-written contribution.
  */
 export interface SidechatNamespace {

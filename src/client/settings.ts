@@ -2,7 +2,7 @@
  * Browser-half preferences for the side-chat plugin.
  *
  * The 0.1 plugin persisted its master switch through the Host settings
- * document (`ctx.settingsScope` + a `settings.section` registration). DSH 0.2.1
+ * document (`ctx.settingsScope` + a `settings.section` registration). DSH 0.4
  * changed that whole surface (`ctx.settingsScope` no longer exists and the
  * Settings UI is form-driven), so this port keeps the switch local to the
  * browser half in `localStorage` — no Host settings dependency, no service

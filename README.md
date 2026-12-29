@@ -1,12 +1,12 @@
 # dsh-sidechat
 
-面向 **DeepSeek Harness 0.2.1** Web GUI 的侧边聊天插件。
+面向 **DeepSeek Harness 0.4** Web GUI 的侧边聊天插件。
 
 侧边聊天以**右侧栏停靠标签页**的形式存在，与「工作区文件 / 新建终端 / 浏览器」共用同一个入口：
 只有主动打开时才出现，不悬浮、不遮挡主对话。它会自动共享**当前会话的对话内容**；在主对话中
 用鼠标**划选**一段内容后，可一键将其作为引用带入并直接提问。
 
-- 目标运行时：**DeepSeek Harness 0.2.1-rc.2**（Desktop / Web）
+- 目标运行时：**DeepSeek Harness 0.4.0-rc.1**（Desktop / Web），支持 0.4.x（`engines.dsh`: `^0.4.0-rc.1`）
 - 安装方式：DSH 插件管理器一键导入，Git 地址 `github:JiaskyNo1/dsh-sidechat`
 - 开源协议：MIT
 
@@ -29,13 +29,13 @@ bundle 选择与配置注册，**无需构建、无需手动改配置**。
 | 功能 | 说明 |
 | --- | --- |
 | 右侧栏停靠 | 注册为右侧栏标签类型（`kind: sidechat`），与内置的文件 / 终端 / 浏览器标签并列 |
-| 快捷键 | `Ctrl+J`（Desktop）/ `Ctrl+Alt+J`（Web）打开；指南卡片与快捷键参考显示按键提示 |
+| 快捷键 | Desktop `Primary+J` / Web `Primary+Alt+J`（macOS 为 `⌘J` / `⌥⌘J`）打开；指南卡片与快捷键参考显示按键提示 |
 | 会话上下文 | 自动注入当前会话最近 40 条消息（含工具调用与结果，按字符预算截断）、项目根目录、Git 分支与工作区 AGENTS.md 指令 |
 | 与主对话一致 | 使用与主对话相同的模型与推理等级、路由默认采样参数；思考过程采用主界面的「思考 / 已思考」折叠样式 |
 | 划选引用 | 划选主对话文本后点击「添加到侧边聊天」，引用以草稿形式插入输入框；补充问题并发送后才回答 |
 | 回答质量 | 不覆盖 temperature/maxTokens，沿用路由默认值；上下文包含主对话的工具调用与结果，便于给出有依据的回答 |
 | 流式输出 | 逐字流式显示，可中途停止 |
-| 思考过程 | 可折叠的「💭 思考过程」块 |
+| 思考过程 | 可折叠的「思考 / 已思考」行，流式结束后可展开查看 |
 | Markdown | 标题、代码块、列表、引用、链接、表格 |
 | 模型选择 | 标签页内切换模型与推理等级 |
 | 会话隔离 | 每个会话维护独立的侧边聊天历史 |
@@ -46,18 +46,18 @@ bundle 选择与配置注册，**无需构建、无需手动改配置**。
 ```
 浏览器 (lib/client.js)
 ├── ctx.remote.$mount(TYPERT_REMOTE)          挂载 sidechat Remote
-├── ctx.sidebarRightTabs.register({ kind })   注册侧边栏标签类型
+├── ctx.sidebarRightTabs.register({ id, kind }) 注册侧边栏标签类型
 ├── sidebar.right.pane.tab (key: dsh-sidechat) 停靠标签页正文
-├── ctx.shortcuts.register('sidechat.open')   Ctrl+J / Ctrl+Alt+J
+├── ctx.shortcuts.register('sidechat.open')   Primary+J / Primary+Alt+J
 └── shell.overlay                              划选时出现的「添加到侧边聊天」按钮
         │
         │ Typert Remote（JSON over /api）
         ▼
 宿主 (lib/index.js)
 └── SidechatService
-    ├── getContext(sessionId)  项目根 / Git 分支 / 会话最近 12 条消息
+    ├── getContext(sessionId)  项目根 / Git 分支 / 会话最近最多 40 条消息
     ├── models()               provider / model / reasoning effort 目录
-    ├── start(messages)        调用 llm.stream 生成，返回 job id
+    ├── start(sessionId, messages) 调用 llm.stream 生成，返回 job id
     ├── poll(jobId)            返回累计文本、思考过程、完成状态与错误
     └── stop(jobId)            停止任务
 ```
@@ -73,7 +73,7 @@ bundle 选择与配置注册，**无需构建、无需手动改配置**。
 
 | 操作 | 方式 |
 | --- | --- |
-| 打开 | 右侧栏「打开右侧边栏」→ 指南页「侧边聊天」卡片；或按 `Ctrl+J`（Web 为 `Ctrl+Alt+J`） |
+| 打开 | 右侧栏「打开右侧边栏」→ 指南页「侧边聊天」卡片；或按 `Primary+J`（Web 为 `Primary+Alt+J`，macOS 为 `⌥⌘J`） |
 | 关闭 | 标签页上的 ✕ |
 | 划选引用 | 选中主对话文字 → 点击「添加到侧边聊天」→ 引用草稿插入输入框 → 补充问题后按 Enter / 点击「发送」 |
 | 切换模型 | 标签页底部下拉框选择模型与推理等级 |
@@ -86,12 +86,13 @@ bundle 选择与配置注册，**无需构建、无需手动改配置**。
 
 ## 构建与开发
 
-需要 Node.js 24 与安装好依赖的 DSH 0.2.1 运行时（`@deepseek-ai/*` 包）。
+需要 Node.js 22+ 与安装好依赖的 DSH 0.4 运行时（`@deepseek-ai/*` 包）。
 
 ```bash
 pnpm install                       # 安装开发依赖
 pnpm run typecheck                 # tsc --noEmit
 pnpm run build                     # tsc 中间产物 + tsdown 构建
+pnpm test                          # 宿主逻辑、Typert 清单与客户端产物测试
 ```
 
 构建产物：
@@ -107,7 +108,11 @@ pnpm run build                     # tsc 中间产物 + tsdown 构建
 
 ## 兼容性
 
-- 目标版本：DeepSeek Harness **0.2.1-rc.2**。
+- 目标版本：DeepSeek Harness **0.4.0-rc.1**；当前支持 0.4.x，已在 `package.json` 中通过
+  `engines.dsh: "^0.4.0-rc.1"` 声明，并在 DSH 0.4.0-rc.1 上完成构建、自动化测试与隔离 Web
+  profile 的实际加载验证。
+- 客户端依赖 React 19，与 DSH 0.4 的 Web 平台共享模块表保持一致；Remote 服务键为
+  `remote:sidechat`。
 - 使用的 client 契约：`client-modules` 的 bundle 格式、`ui-sidebar-right` 标签注册、
   `ui-slots` keyed slot、`client-shortcuts` 命令注册、`typert` Remote 协议。
 - 跨 DSH 版本升级时，需要同步调整 `package.json` 的 peerDependencies 与 `tsdown.config.ts`
@@ -129,6 +134,7 @@ pnpm run build                     # tsc 中间产物 + tsdown 构建
 │       ├── settings.ts     # 偏好存储（localStorage）
 │       └── sidechat.module.css
 ├── lib/                    # 预构建产物（安装即用）
+├── test/                   # node:test 自动化测试
 ├── tsconfig.json
 └── tsdown.config.ts
 ```

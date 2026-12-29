@@ -1,5 +1,5 @@
 /**
- * DSH Side Chat — host plugin (DeepSeek Harness 0.2.1-rc.2).
+ * DSH Side Chat — host plugin (DeepSeek Harness 0.4.0-rc.1).
  *
  * Provides the `sidechat` Typert Remote service backing the browser side-chat
  * panel: project/session context gathering, the model catalog, and streaming
@@ -7,17 +7,16 @@
  * wire as plain JSON — session identity travels as a string, never as an Agent
  * or Session object.
  *
- * Registration on 0.2.1 (verified against the shipped packages):
+ * Registration on 0.4.0-rc.1:
  * - the class is a plain object registered through `ctx.reflect.provide`, which
- *   cordis 4.0.5 still exposes (`ReflectService.provide`, reflect.d.ts L41/L144);
+ *   cordis 4.3 still exposes;
  * - it carries the visible `typertRemote` binding (`{service, serviceKey,
- *   namespace}`) that `dsh-api-gateway`'s strict dispatch validates before every
- *   call (`validateBinding`, lib/index.js L1194/L1698-1709);
+ *   namespace}`) that `dsh-api-gateway`'s strict dispatch validates before every call;
  * - the strict invocation contract ships as the `./typert` host artifact
  *   (`TYPERT: TypertContribution`), which `@deepseek-ai/dsh-typert-loader`
  *   discovers from the package `exports["./typert"]` and registers with
- *   `ctx.typert.register()`. Its schemas/codecs are `create()` factories — the
- *   0.1 `schema:` fields are no longer accepted.
+ *   `ctx.typert.register()`. Its schemas and strict codecs are `create()`
+ *   factories, as required by the 0.4 loader.
  *
  * The module imports no `@deepseek-ai/*` value at runtime, so a git install
  * (whose profile node_modules holds only this package's own dependencies) can
@@ -80,7 +79,7 @@ interface Job {
  * @module dsh-sidechat
  */
 
-/** Durable side-chat preferences moved to the browser (localStorage) in 0.2.1. */
+/** Durable side-chat preferences live in the browser (localStorage). */
 
 export function apply(ctx: Context): void {
   new SidechatService(ctx)
@@ -285,7 +284,7 @@ export class SidechatService {
 
   /**
    * Turn the browser's lightweight `{role, content}` history into the
-   * `Message[]` the 0.2.1 LLM request accepts. No runtime `@deepseek-ai/dsh-llm`
+   * `Message[]` the 0.4 LLM request accepts. No runtime `@deepseek-ai/dsh-llm`
    * import is needed: the message shapes are plain JSON plus one branded id.
    */
   private buildHistory(raw: SidechatStartArgs['messages'], provider: string, model: string): Message[] {

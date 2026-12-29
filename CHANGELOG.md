@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.0 — 2026-12-29
+
+适配 DeepSeek Harness **0.4.0-rc.1**。
+
+### Added
+
+- 新增 `pnpm test`（`node:test`）：覆盖宿主服务、Typert 清单对 0.4 loader 的校验，以及
+  客户端 bundle 的 Remote 服务键与版本标记。
+
+### Changed
+
+- 兼容声明升级到 `engines.dsh: "^0.4.0-rc.1"`，`peerDependencies` 与开发依赖同步到
+  DSH 0.4.0-rc.1（新增 `dsh-typert-loader` 测试依赖）；React 升级到 19，Cordis 升级到 4.3。
+- 客户端改用 DSH 0.4 的 Remote 服务键 `remote:sidechat`（原 `remote.sidechat`
+  在 0.4 上无法解析）。
+- 重新构建 `lib/`，浏览器 bundle 使用 React 19 与 0.4 的类型定义。
+
+### Fixed
+
+- 修复标题与版本标记之间误写入的字面量 `` `n ``。
+- 更新 README 中面向 DSH 0.2.1 的版本、构建与兼容性说明。
+
 ## 0.3.4 — 2026-10-21
 
 - 侧边聊天标题旁新增版本标记（`v0.3.4`），用于确认当前窗口是否已加载最新插件代码。

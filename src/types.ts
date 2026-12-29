@@ -2,7 +2,7 @@
  * Public wire vocabulary of the `sidechat` Remote service.
  *
  * Every type here is a Remote boundary type: it crosses the wire as lossless
- * JSON, so only plain-object shapes appear. The 0.2.1 port deliberately keeps
+ * JSON, so only plain-object shapes appear. The 0.4 port deliberately keeps
  * these shapes identical to the 0.1.5 wire contract — the host manifest
  * (`src/typert.ts`) and the browser contribution (`src/client/remote.ts`) both
  * restate them, and all five endpoints (`getContext`, `models`, `start`,
